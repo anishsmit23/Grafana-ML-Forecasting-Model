@@ -34,10 +34,18 @@
     },
     "incident_created": true,
     "probable_cause": "payment-service:http_error_rate_percent_forecast_deviation",
-    "incident_grouping_evidence": "provisional; full ten-scenario live benchmark still required"
+    "incident_grouping_evidence": "provisional; full ten-scenario live benchmark still required",
+    "observation_timestamps": {
+      "first_expected_log_queryable": null,
+      "first_expected_metric_queryable": null,
+      "first_log_anomaly_persisted": null,
+      "first_metric_anomaly_persisted": null,
+      "first_matched_incident": null,
+      "note": "The original harness did not capture these observations. Missing timestamps are intentionally null; no times are inferred."
+    }
   },
   "limitations": [
-    "The initial incident formed before the expected metric anomalies arrived; the validation script now supports --require-metrics to wait for both signal types.",
+    "The incident was created before the expected metric anomalies were persisted; exact first-observation timestamps were not captured in the original harness and are not inferred. The validation script now supports --require-metrics to wait for both signal types.",
     "One controlled scenario is not a ten-scenario, five-repeat live benchmark and does not establish the PRD grouping target.",
     "Performance and calibration claims remain provisional until the full claim protocol is satisfied."
   ]

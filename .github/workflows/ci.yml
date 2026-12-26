@@ -27,3 +27,5 @@ jobs:
         run: docker compose --env-file .env.example config --quiet
       - name: Run compact dataset evaluation
         run: python scripts/evaluate_tracebench_scenarios.py --seeds 1 --output reports/tracebench-subset-ci.json
+      - name: Compare compact evaluation with reviewed golden report
+        run: python scripts/check_golden_report.py

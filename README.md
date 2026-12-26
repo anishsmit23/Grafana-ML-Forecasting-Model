@@ -258,7 +258,7 @@ The correlation benchmark is a **config replay**, not a live stack reset/injecti
 - Three live Prometheus integration tests are opt-in and require a running Compose deployment
 - Compose validation and rebuilt deployment smoke checks passed, including `--require-ml`
 - All three live Prometheus integration tests passed against the rebuilt stack
-- A controlled SIM-03 run produced expected log anomalies first and expected metric anomalies one minute later; the incident formed before the metrics arrived, so grouping remains provisional and is recorded in `docs/reports/live-verification.json`
+- A controlled SIM-03 run produced expected log and metric anomalies. The incident was created before the expected metric anomalies were persisted; exact first-observation timestamps were not captured in the original harness and are not inferred here. Grouping remains provisional and is recorded in `docs/reports/live-verification.json`
 
 ### Reproduce the evaluation
 

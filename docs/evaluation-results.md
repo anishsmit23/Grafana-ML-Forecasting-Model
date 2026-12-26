@@ -48,7 +48,7 @@ Fixed seed `20261218`. The synthetic workload is reproducible but deliberately s
 | ETS forecast (144-point holdout) | MAE 25.0453, RMSE 26.7224, conformal coverage 0.92361, mean width 56.3050 |
 | Static metric anomaly threshold | F1 0.0 (missed injected deviations) |
 | Fixed 0.72 residual threshold | F1 0.9412 on the synthetic injected set |
-| Calibrated 0.7330804636538342 threshold | Held-out F1 0.8889, calibration F1 1.0 |
+| Calibrated 0.7330804636538342 threshold | **Synthetic held-out F1 0.8889**, synthetic calibration F1 1.0 |
 | Temporal-only correlation | Pair precision 0.75, pair recall 1.0 |
 | Dependency/cross-signal correlation | Pair precision/recall 1.0; duplicate alert reduction 0.60 |
 
@@ -69,7 +69,7 @@ The incident result is expected: conformal exchangeability does not hold for inj
 
 The offline benchmark replays all ten configured scenarios five times each with jittered timestamps:
 
-- Top-1 probable-cause accuracy: **1.0**
+- Top-1 probable-cause accuracy: **1.0 (same-config offline replay; not independent evidence)**
 - Configured-signal anomaly recall: **0.9333**
 - Duplicate-incident rate: **0.30**
 - Exactly-one-target-incident rate: **0.70**

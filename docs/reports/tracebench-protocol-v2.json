@@ -941,7 +941,7 @@
           "AN_Data_lossBlk",
           "AN_Net_slowHDFS_rpc"
         ],
-        "normal_scenarios_selected": 88,
+        "normal_scenarios_selected": 6,
         "max_tasks_per_scenario": 100,
         "event_features": 2155,
         "event_dictionary_sha256": "c22395fb78e03074dfad00f3948171666ac9e5663111525c07a078f0c0d9d3a5",
@@ -964,7 +964,8 @@
           "AN_Sys_readOnlyDN_w_05FDN_30C_1to19B_0to600INT_15RT_5WT",
           "AN_Data_lossBlk_r_40FDN_30C_1to19B_0to120INT_15RT_5WT",
           "AN_Net_slowHDFS_rpc_0200ms_30C_0to0INT_5RT_1WT"
-        ]
+        ],
+        "metadata_note": "Archived protocol-v2 metadata corrected: normal_scenarios_selected counts evaluated collections after truncation; normal_scenarios_available is 88."
       },
       "split": {
         "train_normal": 406,
@@ -1428,7 +1429,7 @@
           "AN_Net_disconnectDN",
           "AN_Data_cutMeta"
         ],
-        "normal_scenarios_selected": 88,
+        "normal_scenarios_selected": 6,
         "max_tasks_per_scenario": 100,
         "event_features": 2155,
         "event_dictionary_sha256": "c22395fb78e03074dfad00f3948171666ac9e5663111525c07a078f0c0d9d3a5",
@@ -1451,7 +1452,8 @@
           "AN_Data_corruptBlk_r_05FDN_30C_1to19B_0to120INT_15RT_5WT",
           "AN_Net_disconnectDN_r_50FDN_30C_1to19B_0to120INT_15RT_5WT",
           "AN_Data_cutMeta_r_10FDN_30C_1to19B_0to120INT_15RT_5WT"
-        ]
+        ],
+        "metadata_note": "Archived protocol-v2 metadata corrected: normal_scenarios_selected counts evaluated collections after truncation; normal_scenarios_available is 88."
       },
       "split": {
         "train_normal": 343,
@@ -1915,7 +1917,7 @@
           "AN_Data_corruptBlk",
           "AN_Net_slowHDFS_rpc"
         ],
-        "normal_scenarios_selected": 88,
+        "normal_scenarios_selected": 6,
         "max_tasks_per_scenario": 100,
         "event_features": 2155,
         "event_dictionary_sha256": "c22395fb78e03074dfad00f3948171666ac9e5663111525c07a078f0c0d9d3a5",
@@ -1938,7 +1940,8 @@
           "AN_Data_lossMeta_r_05FDN_30C_1to19B_0to120INT_15RT_5WT",
           "AN_Data_corruptBlk_r_04FDN_30C_1to19B_0to120INT_15RT_5WT",
           "AN_Net_slowHDFS_rpc_0400ms_30C_0to0INT_5RT_1WT"
-        ]
+        ],
+        "metadata_note": "Archived protocol-v2 metadata corrected: normal_scenarios_selected counts evaluated collections after truncation; normal_scenarios_available is 88."
       },
       "split": {
         "train_normal": 399,
@@ -2402,7 +2405,7 @@
           "AN_Data_lossBlk",
           "AN_Data_corruptBlk"
         ],
-        "normal_scenarios_selected": 88,
+        "normal_scenarios_selected": 6,
         "max_tasks_per_scenario": 100,
         "event_features": 2155,
         "event_dictionary_sha256": "c22395fb78e03074dfad00f3948171666ac9e5663111525c07a078f0c0d9d3a5",
@@ -2425,7 +2428,8 @@
           "AN_Data_cutMeta_r_40FDN_30C_1to19B_0to120INT_15RT_5WT",
           "AN_Data_lossBlk_r_01FDN_30C_1to19B_0to120INT_15RT_5WT",
           "AN_Data_corruptBlk_r_25FDN_30C_1to19B_0to120INT_15RT_5WT"
-        ]
+        ],
+        "metadata_note": "Archived protocol-v2 metadata corrected: normal_scenarios_selected counts evaluated collections after truncation; normal_scenarios_available is 88."
       },
       "split": {
         "train_normal": 378,
@@ -2889,7 +2893,7 @@
           "COM_Mul_AA",
           "AN_Data_corruptMeta"
         ],
-        "normal_scenarios_selected": 88,
+        "normal_scenarios_selected": 6,
         "max_tasks_per_scenario": 100,
         "event_features": 2155,
         "event_dictionary_sha256": "c22395fb78e03074dfad00f3948171666ac9e5663111525c07a078f0c0d9d3a5",
@@ -2912,7 +2916,8 @@
           "AN_Sys_deadDN_w_01FDN_30C_1to19B_0to600INT_15RT_5WT",
           "COM_Sin_Bug_rwrpc_1_30C_1to5B_0to120INTR_0to600INTW_0to10INTRPC_30RT_5WT",
           "AN_Data_corruptMeta_r_10FDN_30C_1to19B_0to120INT_15RT_5WT"
-        ]
+        ],
+        "metadata_note": "Archived protocol-v2 metadata corrected: normal_scenarios_selected counts evaluated collections after truncation; normal_scenarios_available is 88."
       },
       "split": {
         "train_normal": 380,

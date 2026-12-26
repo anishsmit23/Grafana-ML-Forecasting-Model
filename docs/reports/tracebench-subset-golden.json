@@ -1,0 +1,47 @@
+{
+  "input_sha256": "221bf6b9d498bf94f6d95503131abb67a7f18ddfa09496608a0bd0ce75df4f70",
+  "random_seed": 20261221,
+  "protocol": {
+    "version": 2,
+    "label_source": "collection_name_not_message_text",
+    "normal_split_unit": "identical_vector_hash_group",
+    "threshold_rule": "max_f1_on_validation_normal_plus_calibration_failures",
+    "baseline_rule": "normal_only_95th_percentile"
+  },
+  "split": {
+    "train_normal": 73,
+    "validation_normal": 23,
+    "test_normal": 24,
+    "calibration_failure": 30,
+    "test_failure": 90,
+    "failure_families_calibration": [
+      "AN_Sys_readOnlyDN"
+    ],
+    "failure_families_test": [
+      "AN_Data_cutBlk",
+      "AN_Net_slowHDFS",
+      "AN_Proc_suspendDN"
+    ],
+    "unique_normal_vectors": 47,
+    "duplicate_normal_vectors": 73,
+    "largest_hash_group": 10
+  },
+  "metrics": {
+    "isolation_forest_log1p": {
+      "average_precision": 0.48806815404823967,
+      "f1": 0.49174661266414954,
+      "precision": 0.5683616988375363,
+      "recall": 0.4333333333333333,
+      "false_positive_rate": 0.20833333333333334,
+      "threshold": 0.5899578608172283
+    },
+    "pca_reconstruction_log1p": {
+      "average_precision": 0.8795494817227019,
+      "f1": 0.732394366197183,
+      "precision": 1.0,
+      "recall": 0.5777777777777777,
+      "false_positive_rate": 0.0,
+      "threshold": 0.009442525915801525
+    }
+  }
+}
