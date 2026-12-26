@@ -17,6 +17,7 @@ from predictive_observability.log_anomaly import (
     LogFeatureExtractor,
     LogFeatureWindow,
     LogTemplateExtractor,
+    StatisticalLogDetector,
     fit_transition_vocabulary,
 )
 from predictive_observability.normalisation import infer_level
@@ -36,8 +37,8 @@ BGL_LEVELS = {
 }
 
 
-def parse_bgl_line(line: str, line_number: int, window_size: int) -> LogRecord | None:
-    """Parse a raw BGL line; the label field is never used as a feature."""
+def parse_bgl_line(line: str, line_number: int, window_size: int) -> tuple[LogRecord, str] | None:
+    """Return (record, source_label); the label is kept outside model inputs."""
     parts = line.rstrip("\n").split(maxsplit=9)
     if len(parts) < 10:
         return None
@@ -49,15 +50,16 @@ def parse_bgl_line(line: str, line_number: int, window_size: int) -> LogRecord |
     level = BGL_LEVELS.get(raw_level.upper(), infer_level(message))
     level = cast(Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"], level)
     window_start = line_number // window_size * window_size
-    return LogRecord(
+    record = LogRecord(
         timestamp=event_time,
         service="bgl",
         level=level,
         message=message,
         raw_message=line.rstrip("\n"),
         session_key=f"bgl-{window_start}",
-        labels={"bgl_label": label},
+        labels={},
     )
+    return record, label
 
 
 def load_bgl_windows(
@@ -68,9 +70,10 @@ def load_bgl_windows(
         for line_number, line in enumerate(handle):
             if max_lines and line_number >= max_lines:
                 break
-            record = parse_bgl_line(line, line_number, window_size)
-            if record is None:
+            parsed = parse_bgl_line(line, line_number, window_size)
+            if parsed is None:
                 continue
+            record, source_label = parsed
             index = line_number // window_size
             window = windows.setdefault(
                 index,
@@ -85,7 +88,7 @@ def load_bgl_windows(
             )
             window["records"].append(record)
             window["line_count"] += 1
-            window["failure_line_count"] += record.labels["bgl_label"] != "-"
+            window["failure_line_count"] += source_label != "-"
     ordered = [windows[index] for index in sorted(windows)]
     for window in ordered:
         window["label"] = "failure" if window["failure_line_count"] else "normal"
@@ -306,6 +309,41 @@ def run_bgl_evaluation(
         )
         if feature_set == "base":
             results["static_error_count"] = static
+        statistical = StatisticalLogDetector()
+        robust_calibration_normal = np.asarray(
+            [
+                statistical.detect(train_frame, row)["score"]
+                for _, row in calibration_normal_frame.iterrows()
+            ]
+        )
+        robust_calibration_failure = np.asarray(
+            [
+                statistical.detect(train_frame, row)["score"]
+                for _, row in calibration_failure_frame.iterrows()
+            ]
+        )
+        robust_test_normal = np.asarray(
+            [
+                statistical.detect(train_frame, row)["score"]
+                for _, row in test_normal_frame.iterrows()
+            ]
+        )
+        robust_test_failure = np.asarray(
+            [
+                statistical.detect(train_frame, row)["score"]
+                for _, row in test_failure_frame.iterrows()
+            ]
+        )
+        results[f"robust_statistical_{feature_set}"] = evaluate_detector(
+            f"robust_statistical_{feature_set}",
+            robust_calibration_normal,
+            robust_calibration_normal,
+            robust_calibration_normal,
+            robust_calibration_failure,
+            robust_test_normal,
+            robust_test_failure,
+            natural_prior=natural_prior,
+        )
 
     return {
         "experiment_timestamp": utc_now().isoformat(),
@@ -350,6 +388,10 @@ def run_bgl_evaluation(
             "Bounded line prefix, not the full BGL file unless max_lines=0.",
             "Window labels use any alert line; the natural prior is reported explicitly.",
             "Chronological split; no family assignment exists for BGL.",
+            (
+                "Thresholds for max-F1 and 1%/5% budgets are selected on calibration data only; "
+                "realized test FPR is reported separately."
+            ),
             "Results are provisional until the complete claim protocol is satisfied.",
         ],
     }

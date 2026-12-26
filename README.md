@@ -4,7 +4,7 @@
 
 Think of this project as a **smart control room for your applications**. It learns what normal behaviour looks like, spots unusual activity, forecasts near-term trends, and groups related symptoms into evidence-backed incidents.
 
-**Evidence before performance claims:** this repository publicly withdrew its earlier favourable F1 0.8061 result because the evaluation protocol was leaky. Its rolling-origin conformal backtest reports **0.98125 ordinary-traffic coverage** at nominal 0.95 versus **0.01042 coverage on injected incidents**—an explicit demonstration that forecast intervals are not guarantees during faults. Numbers are marked provisional until the protocol in `docs/testing.md#claim-protocol` is satisfied.
+**Evidence before performance claims:** this repository publicly withdrew its earlier favourable F1 0.8061 result because the evaluation protocol was leaky. The expanded rolling-origin backtest reports ordinary-traffic coverage of **0.9708** for seasonal naive and **0.9917** for ETS at nominal 0.95, versus **0.0000** and **0.1083** on injected conditions—an explicit demonstration that forecast intervals are not guarantees during faults. Numbers are marked provisional until the protocol in `docs/testing.md#claim-protocol` is satisfied.
 
 ![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-REST%20API-009688?logo=fastapi&logoColor=white)
@@ -232,19 +232,20 @@ The committed report includes the normal-only 95th-percentile baseline, threshol
 
 Five seeds on a bounded 1,000,000-line BGL prefix use 100-line windows, a chronological 40/20/40 split, and a train-only Drain3 snapshot. The test block contains 3,898 normal and 102 failure windows; the sampled failure prior is 0.0255 and the bounded prefix prior is 0.2673. The table below is weighted to that prefix prior and includes AP, F1, and recall-budget metrics.
 
-| Model and features | Average precision | F1 | Recall @ 1% FPR | Recall @ 5% FPR |
-|---|---:|---:|---:|---:|
-| Static error-count baseline | 0.7131 ± 0.0000 | 0.6184 ± 0.0000 | 0.3039 ± 0.0000 | 0.7157 ± 0.0000 |
-| PCA reconstruction, base + transitions | 0.7092 ± 0.0000 | 0.5390 ± 0.0000 | 0.5098 ± 0.0000 | 0.5392 ± 0.0000 |
-| PCA reconstruction, base | 0.5996 ± 0.0000 | 0.6058 ± 0.0000 | 0.2157 ± 0.0000 | 0.2157 ± 0.0000 |
-| Isolation Forest, base | 0.3631 ± 0.0048 | 0.5035 ± 0.0038 | 0.2098 ± 0.0159 | 0.2098 ± 0.0159 |
-| Isolation Forest, base + transitions | 0.4491 ± 0.0524 | 0.5691 ± 0.0113 | 0.1941 ± 0.0096 | 0.2039 ± 0.0096 |
+| Model and features | Average precision | F1 | Recall @ 1% FPR | Realized FPR @ 1% | Recall @ 5% FPR |
+|---|---:|---:|---:|---:|---:|
+| Static error-count baseline | 0.7131 ± 0.0000 | 0.6184 ± 0.0000 | 0.4804 ± 0.0000 | 0.0282 ± 0.0000 | 0.7157 ± 0.0000 |
+| PCA reconstruction, base + transitions | 0.7092 ± 0.0000 | 0.5390 ± 0.0000 | 0.4020 ± 0.0000 | 0.0018 ± 0.0000 | 0.5392 ± 0.0000 |
+| PCA reconstruction, base | 0.5996 ± 0.0000 | 0.6058 ± 0.0000 | 0.1176 ± 0.0000 | 0.0021 ± 0.0000 | 0.2157 ± 0.0000 |
+| Isolation Forest, base | 0.3631 ± 0.0048 | 0.5035 ± 0.0038 | 0.2098 ± 0.0159 | 0.2138 ± 0.0054 | 0.2098 ± 0.0159 |
+| Isolation Forest, base + transitions | 0.4491 ± 0.0524 | 0.5691 ± 0.0113 | 0.2039 ± 0.0096 | 0.1382 ± 0.0072 | 0.2039 ± 0.0096 |
+| Robust statistical baseline | 0.3482 ± 0.0000 | 0.5165 ± 0.0000 | 1.0000 ± 0.0000 | 0.6829 ± 0.0000 | 1.0000 ± 0.0000 |
 
 The chronological BGL distribution is non-stationary; this split is not i.i.d. Results do not establish the PRD log F1 target. Full protocol fields, hashes, and per-seed runs are committed under `docs/reports/`.
 
 ### Forecast intervals and threshold provenance
 
-The rolling-origin split-conformal backtest (15-step horizon, 16 test origins) reported **0.98125 marginal coverage** at nominal 0.95 and mean interval width **10.1419**; per-horizon coverage is committed in the report. Injected incidents left the band almost always (coverage **0.01042**), as expected because conformal coverage applies to ordinary exchangeable traffic, not injected faults. The longer 144-point holdout coverage was **0.92361** for Seasonal Naive and ETS.
+The expanded rolling-origin backtest compares last value, seasonal naive, and ETS at **16 identical origins** with a 15-step horizon and an untouched final holdout. Ordinary-traffic coverage/width was **0.8792 / 14.3265** for last value, **0.9708 / 7.9785** for seasonal naive, and **0.9917 / 12.3053** for ETS; injected-condition coverage was **0.2917**, **0.0000**, and **0.1083**. Per-horizon MAE, coverage, width, and origin counts are committed in `docs/reports/synthetic-evaluation.json`. These are synthetic backtests, not production coverage guarantees.
 
 ### Synthetic experiments and config replay
 

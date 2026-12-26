@@ -25,15 +25,16 @@ BGL was acquired with `scripts/fetch_datasets.py bgl-full` and verified against 
 
 The test block contains **3,898 normal** and **102 failure** windows (sampled prior **0.0255**). The bounded prefix contains **2,673 / 10,000** failure windows (natural prefix prior **0.2673**). The table below is weighted to that prefix prior.
 
-| Detector | AP | F1 | Recall @ 1% FPR | Recall @ 5% FPR |
-| --- | ---: | ---: | ---: | ---: |
-| Static error-count baseline | 0.7131 ± 0.0000 | 0.6184 ± 0.0000 | 0.3039 ± 0.0000 | 0.7157 ± 0.0000 |
-| PCA reconstruction, base + transitions | 0.7092 ± 0.0000 | 0.5390 ± 0.0000 | 0.5098 ± 0.0000 | 0.5392 ± 0.0000 |
-| PCA reconstruction, base | 0.5996 ± 0.0000 | 0.6058 ± 0.0000 | 0.2157 ± 0.0000 | 0.2157 ± 0.0000 |
-| Isolation Forest, base | 0.3631 ± 0.0048 | 0.5035 ± 0.0038 | 0.2098 ± 0.0159 | 0.2098 ± 0.0159 |
-| Isolation Forest, base + transitions | 0.4491 ± 0.0524 | 0.5691 ± 0.0113 | 0.1941 ± 0.0096 | 0.2039 ± 0.0096 |
+| Detector | AP | F1 | Recall @ 1% FPR | Realized FPR @ 1% | Recall @ 5% FPR | Realized FPR @ 5% |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Static error-count baseline | 0.7131 ± 0.0000 | 0.6184 ± 0.0000 | 0.4804 ± 0.0000 | 0.0282 ± 0.0000 | 0.7157 ± 0.0000 | 0.0282 ± 0.0000 |
+| PCA reconstruction, base + transitions | 0.7092 ± 0.0000 | 0.5390 ± 0.0000 | 0.4020 ± 0.0000 | 0.0018 ± 0.0000 | 0.5392 ± 0.0000 | 0.0023 ± 0.0000 |
+| PCA reconstruction, base | 0.5996 ± 0.0000 | 0.6058 ± 0.0000 | 0.1176 ± 0.0000 | 0.0021 ± 0.0000 | 0.2157 ± 0.0000 | 0.0026 ± 0.0000 |
+| Isolation Forest, base | 0.3631 ± 0.0048 | 0.5035 ± 0.0038 | 0.2098 ± 0.0159 | 0.2138 ± 0.0054 | 0.2098 ± 0.0159 | 0.2138 ± 0.0054 |
+| Isolation Forest, base + transitions | 0.4491 ± 0.0524 | 0.5691 ± 0.0113 | 0.2039 ± 0.0096 | 0.1382 ± 0.0072 | 0.2039 ± 0.0096 | 0.1382 ± 0.0072 |
+| Robust statistical baseline | 0.3482 ± 0.0000 | 0.5165 ± 0.0000 | 1.0000 ± 0.0000 | 0.6829 ± 0.0000 | 1.0000 ± 0.0000 | 0.6829 ± 0.0000 |
 
-BGL alert regimes are highly non-stationary, so the chronological split is not i.i.d. The train/calibration/test prior differences are part of the result, not a reason to discard them. The transition ablation is reported on the same split. These results do not establish the PRD log F1 target.
+BGL alert regimes are highly non-stationary, so the chronological split is not i.i.d. The train/calibration/test prior differences are part of the result, not a reason to discard them. The transition ablation is reported on the same split. Static error count and robust statistical baselines are retained even when they outperform the ML models. Thresholds for max-F1 and the 1%/5% budgets are selected on calibration data only; **realized test FPR is shown separately and can exceed the nominal budget**. These results do not establish the PRD log F1 target.
 
 ## Synthetic workload
 
@@ -56,14 +57,9 @@ The static log baseline outperformed the ML candidates on this simple error-spik
 
 ## Forecast intervals
 
-Seasonal Naive and ETS use rolling-origin, horizon-specific split-conformal calibration. Calibration uses up to 24 origins, only out-of-sample h-step residuals, and a bounded trailing fit window. The 15-step backtest has 16 test origins:
+The expanded rolling-origin backtest compares last value, seasonal naive, and ETS at **16 identical origins** with a 15-step horizon and an untouched final 15-point holdout. At nominal 95%, ordinary-traffic coverage/width was **0.8792 / 14.3265** for last value, **0.9708 / 7.9785** for seasonal naive, and **0.9917 / 12.3053** for ETS. Injected-condition coverage was **0.2917**, **0.0000**, and **0.1083** respectively. Per-horizon MAE, coverage, width, origin counts, and holdout boundaries are committed in `docs/reports/synthetic-evaluation.json`. These are synthetic backtests, not production coverage guarantees.
 
-- Marginal coverage: **0.98125** at nominal 0.95
-- Mean interval width: **10.1419**
-- Per-horizon coverage ranges from **0.90625** to **1.0**; the complete vector is committed in `docs/reports/synthetic-evaluation.json`
-- Injected-incident coverage: **0.01042**
-
-The incident result is expected: conformal exchangeability does not hold for injected faults. Coverage is an ordinary-traffic property, not a promise that incident values stay inside the band. Longer 144-point holdouts are reported separately and are not substituted for per-horizon coverage.
+The earlier single-model summary (0.98125 coverage) was superseded by this expanded comparison; it is not reused as the headline. The incident result is expected: conformal exchangeability does not hold for injected faults. Coverage is an ordinary-traffic property, not a promise that incident values stay inside the band. Longer 144-point holdouts are reported separately and are not substituted for per-horizon coverage.
 
 ## Correlation and probable cause
 

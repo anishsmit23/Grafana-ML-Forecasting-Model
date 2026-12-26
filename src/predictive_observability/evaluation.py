@@ -53,6 +53,7 @@ def recall_at_false_positive_budget(
     actual: list[int], scores: Sequence[float] | np.ndarray, budget: float
 ) -> dict[str, float]:
     """Return recall at a false-positive budget without selecting on the test set."""
+    """Return recall at a false-positive budget without selecting on the test set."""
     if not 0 <= budget <= 1:
         raise ValueError("False-positive budget must be between zero and one")
     negatives = [score for truth, score in zip(actual, scores, strict=True) if truth == 0]
@@ -66,6 +67,51 @@ def recall_at_false_positive_budget(
         "false_positive_budget": budget,
         "score_cutoff": cutoff,
         "recall": float(np.mean(np.asarray(positives) >= cutoff)),
+    }
+
+
+def threshold_for_false_positive_budget(
+    calibration_actual: list[int], calibration_scores: Sequence[float] | np.ndarray, budget: float
+) -> dict[str, float]:
+    """Select a score cutoff on calibration data, never on final test labels."""
+    if not 0 <= budget <= 1:
+        raise ValueError("False-positive budget must be between zero and one")
+    negatives = [
+        float(score)
+        for truth, score in zip(calibration_actual, calibration_scores, strict=True)
+        if truth == 0
+    ]
+    if not negatives:
+        raise ValueError("Normal calibration scores are required")
+    ordered = sorted(negatives, reverse=True)
+    allowed = min(len(ordered), int(np.floor(budget * len(ordered))))
+    cutoff = ordered[allowed] if allowed < len(ordered) else ordered[-1]
+    return {
+        "false_positive_budget": budget,
+        "score_cutoff": cutoff,
+        "calibration_normal_count": len(ordered),
+        "calibration_allowed_false_positives": allowed,
+    }
+
+
+def evaluate_false_positive_budget(
+    calibration_actual: list[int],
+    calibration_scores: Sequence[float] | np.ndarray,
+    test_actual: list[int],
+    test_scores: Sequence[float] | np.ndarray,
+    budget: float,
+) -> dict[str, float]:
+    """Apply a calibration-selected cutoff and report test recall and realized FPR."""
+    selected = threshold_for_false_positive_budget(calibration_actual, calibration_scores, budget)
+    positives = [score for truth, score in zip(test_actual, test_scores, strict=True) if truth == 1]
+    negatives = [score for truth, score in zip(test_actual, test_scores, strict=True) if truth == 0]
+    if not positives or not negatives:
+        raise ValueError("Both normal and anomalous test scores are required")
+    cutoff = selected["score_cutoff"]
+    return {
+        **selected,
+        "recall": float(np.mean(np.asarray(positives) >= cutoff)),
+        "observed_false_positive_rate": float(np.mean(np.asarray(negatives) >= cutoff)),
     }
 
 
@@ -192,27 +238,36 @@ def _choose_f1_threshold(actual: list[int], scores: list[float]) -> dict[str, An
 
 
 def _conformal_experiment(rng: np.random.Generator) -> dict[str, Any]:
-    """Rolling-origin backtest of horizon-specific split-conformal intervals."""
+    """Compare forecasters at identical rolling origins, with untouched final holdout."""
     observations = 1200
     horizon = 15
+    final_holdout_start = observations - horizon
     timestamps = [
         datetime(2026, 1, 1, tzinfo=UTC) + timedelta(minutes=i) for i in range(observations)
     ]
     index = np.arange(observations)
     values = 40 + 8 * np.sin(2 * np.pi * index / 60) + 2 * np.sin(2 * np.pi * index / 240)
     values += rng.normal(0, 0.5, observations)
-    calibration_origins = list(range(720, observations - horizon, 30))
-    per_horizon_hits = {step: [] for step in range(1, horizon + 1)}
-    per_horizon_widths = {step: [] for step in range(1, horizon + 1)}
-    injected_hits = []
-    models = {}
-    for algorithm in ("seasonal_naive", "ets"):
+    calibration_origins = list(range(720, final_holdout_start, 30))
+    algorithms = ("last_value", "seasonal_naive", "ets")
+    models: dict[str, dict[str, Any]] = {}
+    for algorithm in algorithms:
+        per_horizon_errors = {step: [] for step in range(1, horizon + 1)}
+        ordinary_hits = {step: [] for step in range(1, horizon + 1)}
+        ordinary_widths = {step: [] for step in range(1, horizon + 1)}
+        injected_hits = {step: [] for step in range(1, horizon + 1)}
+        injected_widths = {step: [] for step in range(1, horizon + 1)}
         for origin in calibration_origins:
             train = values[:origin]
             test = values[origin : origin + horizon]
-            base = create_forecaster(algorithm, seasonal_period=60, confidence=0.95).fit(
-                train, timestamps[:origin]
-            )
+            if algorithm == "last_value":
+                base = SeasonalNaiveForecaster(10**9, confidence=0.95).fit(
+                    train, timestamps[:origin]
+                )
+            else:
+                base = create_forecaster(algorithm, seasonal_period=60, confidence=0.95).fit(
+                    train, timestamps[:origin]
+                )
             model = with_split_conformal(
                 base,
                 train,
@@ -223,35 +278,66 @@ def _conformal_experiment(rng: np.random.Generator) -> dict[str, Any]:
             )
             predicted, lower, upper = model.predict(horizon)
             for step in range(1, horizon + 1):
-                hit = bool(lower[step - 1] <= test[step - 1] <= upper[step - 1])
-                per_horizon_hits[step].append(hit)
-                per_horizon_widths[step].append(float(upper[step - 1] - lower[step - 1]))
-            for step in (2, 7, 12):
+                error = abs(test[step - 1] - predicted[step - 1])
+                per_horizon_errors[step].append(float(error))
+                ordinary_hits[step].append(
+                    bool(lower[step - 1] <= test[step - 1] <= upper[step - 1])
+                )
+                ordinary_widths[step].append(float(upper[step - 1] - lower[step - 1]))
                 injected = test[step - 1] + 12
-                injected_hits.append(bool(lower[step - 1] <= injected <= upper[step - 1]))
+                injected_hits[step].append(bool(lower[step - 1] <= injected <= upper[step - 1]))
+                injected_widths[step].append(float(upper[step - 1] - lower[step - 1]))
         models[algorithm] = {
             "interval_method": getattr(model, "calibration", {"method": "heuristic"})["method"],
-            "calibration_origins": len(calibration_origins),
+            "origins": len(calibration_origins),
+            "mae_by_horizon": {
+                str(step): float(np.mean(per_horizon_errors[step]))
+                for step in range(1, horizon + 1)
+            },
+            "ordinary_traffic": {
+                "coverage_by_horizon": {
+                    str(step): float(np.mean(ordinary_hits[step])) for step in range(1, horizon + 1)
+                },
+                "mean_width_by_horizon": {
+                    str(step): float(np.mean(ordinary_widths[step]))
+                    for step in range(1, horizon + 1)
+                },
+                "coverage": float(
+                    np.mean([hit for hits in ordinary_hits.values() for hit in hits])
+                ),
+                "mean_interval_width": float(
+                    np.mean([width for widths in ordinary_widths.values() for width in widths])
+                ),
+            },
+            "injected_conditions": {
+                "coverage_by_horizon": {
+                    str(step): float(np.mean(injected_hits[step])) for step in range(1, horizon + 1)
+                },
+                "mean_width_by_horizon": {
+                    str(step): float(np.mean(injected_widths[step]))
+                    for step in range(1, horizon + 1)
+                },
+                "coverage": float(
+                    np.mean([hit for hits in injected_hits.values() for hit in hits])
+                ),
+                "mean_interval_width": float(
+                    np.mean([width for widths in injected_widths.values() for width in widths])
+                ),
+            },
         }
-    coverage = {str(step): float(np.mean(per_horizon_hits[step])) for step in range(1, horizon + 1)}
-    widths = {str(step): float(np.mean(per_horizon_widths[step])) for step in range(1, horizon + 1)}
-    all_hits = [hit for hits in per_horizon_hits.values() for hit in hits]
     return {
-        "method": "split_conformal",
+        "method": "rolling_origin_backtest",
         "confidence": 0.95,
-        "calibration_observations": 120,
-        "calibration_origins_per_test_origin": "up to 24 rolling origins",
-        "test_origins": len(calibration_origins),
         "horizon": horizon,
+        "origins": calibration_origins,
+        "origin_count": len(calibration_origins),
+        "final_holdout": {
+            "start": final_holdout_start,
+            "observations": horizon,
+            "untouched": True,
+        },
         "models": models,
-        "coverage": float(np.mean(all_hits)),
-        "per_horizon_coverage": coverage,
-        "mean_interval_width": float(
-            np.mean([width for values in per_horizon_widths.values() for width in values])
-        ),
-        "per_horizon_mean_width": widths,
-        "injected_incident_coverage": float(np.mean(injected_hits)),
-        "limit": "Exchangeability is expected on ordinary traffic, not injected incidents",
+        "limit": "Coverage applies to ordinary exchangeable traffic, not injected incidents",
     }
 
 

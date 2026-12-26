@@ -13,7 +13,11 @@ from sklearn.ensemble import IsolationForest
 from sklearn.preprocessing import StandardScaler
 
 from predictive_observability.domain import utc_now
-from predictive_observability.evaluation import classification_metrics, classification_report
+from predictive_observability.evaluation import (
+    classification_metrics,
+    classification_report,
+    evaluate_false_positive_budget,
+)
 
 EventKey = tuple[str, str]
 
@@ -382,6 +386,18 @@ def evaluate_detector(
         baseline_predictions = (scores >= baseline["threshold"]).astype(int).tolist()
     sampled_calibrated = classification_report(actual, calibrated_predictions, scores.tolist())
     sampled_baseline = classification_report(actual, baseline_predictions, scores.tolist())
+    calibration_actual = [0] * len(validation_normal) + [1] * len(calibration_failures)
+    calibration_scores = np.concatenate([validation_normal, calibration_failures]).tolist()
+    budget_metrics = {
+        f"recall_at_{int(budget * 100)}_percent_fpr": evaluate_false_positive_budget(
+            calibration_actual,
+            calibration_scores,
+            actual,
+            scores.tolist(),
+            budget,
+        )
+        for budget in (0.01, 0.05)
+    }
     return {
         "detector": name,
         "calibrated": {
@@ -392,6 +408,7 @@ def evaluate_detector(
                 positive_prior=natural_prior,
             ),
             "sampled": sampled_calibrated,
+            **budget_metrics,
             **calibrated,
         },
         "normal_only_baseline": {
@@ -402,6 +419,7 @@ def evaluate_detector(
                 positive_prior=natural_prior,
             ),
             "sampled": sampled_baseline,
+            **budget_metrics,
             **baseline,
         },
     }
@@ -576,25 +594,35 @@ def aggregate_seed_reports(reports: list[dict[str, Any]]) -> dict[str, Any]:
     for name in names:
         for method in ("calibrated", "normal_only_baseline"):
             metrics = [report["metrics"][name][method] for report in reports]
-            summary[f"{name}.{method}"] = {
-                key: {
+            summary[f"{name}.{method}"] = {}
+            for key in (
+                "average_precision",
+                "precision",
+                "recall",
+                "f1",
+                "false_positive_rate",
+                "positive_prior",
+                "sampled_positive_prior",
+                "threshold",
+            ):
+                summary[f"{name}.{method}"][key] = {
                     "mean": float(np.mean([metric[key] for metric in metrics])),
                     "std": float(np.std([metric[key] for metric in metrics])),
                     "values": [metric[key] for metric in metrics],
                 }
-                for key in (
-                    "average_precision",
-                    "precision",
-                    "recall",
-                    "f1",
-                    "false_positive_rate",
-                    "recall_at_1_percent_fpr",
-                    "recall_at_5_percent_fpr",
-                    "positive_prior",
-                    "sampled_positive_prior",
-                    "threshold",
-                )
-            }
+            for key in ("recall_at_1_percent_fpr", "recall_at_5_percent_fpr"):
+                budget_metrics = [metric[key] for metric in metrics]
+                summary[f"{name}.{method}"][key] = {
+                    field: {
+                        "mean": float(np.mean([metric[field] for metric in budget_metrics])),
+                        "std": float(np.std([metric[field] for metric in budget_metrics])),
+                        "values": [metric[field] for metric in budget_metrics],
+                    }
+                    for field in ("recall", "observed_false_positive_rate")
+                }
+                summary[f"{name}.{method}"][key]["score_cutoff"] = {
+                    "values": [metric["score_cutoff"] for metric in budget_metrics]
+                }
     return {
         "seed_count": len(reports),
         "seeds": [report["random_seed"] for report in reports],
