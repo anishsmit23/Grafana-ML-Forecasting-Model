@@ -1,0 +1,82 @@
+{
+  "run_id": "live-sim-03-1798327107",
+  "commit": "aa7ea1cfdf2e486ca28e3eb0acded7660bddcc14",
+  "preset": "local-demo",
+  "target": "payment-service",
+  "affected_services": [
+    "payment-service",
+    "api-gateway"
+  ],
+  "ground_truth": {
+    "scenario": "SIM-03",
+    "target": "payment-service",
+    "expected_log_event": "database_connection_failed",
+    "expected_metrics": [
+      "demo_http_error_rate_percent",
+      "demo_active_connections"
+    ],
+    "probable_cause_target": "payment-service",
+    "independent_of_detector": true
+  },
+  "command": "python scripts/benchmark_live.py --no-fault --scenario SIM-03 --service payment-service --duration 1 --wait 2 --poll 1 --output docs/reports/live-no-fault-control.json",
+  "injection": {
+    "scenario": "SIM-03",
+    "service": "payment-service",
+    "duration_seconds": 1,
+    "started_at": "2026-12-26T23:18:32.318619+00:00",
+    "stopped_at": null,
+    "bounded_window_seconds": 1,
+    "run_record": {
+      "scenario_id": "SIM-03",
+      "service": "payment-service",
+      "status": "not_injected",
+      "note": "No-fault control; no simulation was injected."
+    }
+  },
+  "observations": {
+    "injected_at": "2026-12-26T23:18:32.318619+00:00",
+    "stopped_at": null,
+    "first_expected_log_queryable": null,
+    "first_expected_metric_queryable": "2026-12-26T23:18:32.318619+00:00",
+    "first_log_anomaly_persisted": null,
+    "first_metric_anomaly_persisted": null,
+    "first_matched_incident": null
+  },
+  "ids": {
+    "log_anomaly": null,
+    "metric_anomaly": null,
+    "incident": null
+  },
+  "polling_interval_seconds": 1.0,
+  "timeouts": [],
+  "metrics": {
+    "expected_log_detected": false,
+    "expected_metric_detected": false,
+    "incident_created": false,
+    "no_fault_control": true,
+    "unexpected_detection": false,
+    "probable_cause_top1": false,
+    "duplicate_incident": null,
+    "detection_latency_log_seconds": null,
+    "detection_latency_metric_seconds": null,
+    "injection_to_incident_seconds": null,
+    "sample_counts": {
+      "log": 0,
+      "metric": 0,
+      "incident": 0
+    },
+    "missing_observations": [
+      "stopped_at",
+      "first_expected_log_queryable",
+      "first_log_anomaly_persisted",
+      "first_metric_anomaly_persisted",
+      "first_matched_incident"
+    ]
+  },
+  "limitations": [
+    "Existing stack state is preserved; no destructive reset is performed by default.",
+    "The fault and expected target are recorded by the harness independently of detector/ranker inputs.",
+    "Missing observations remain null and are not backfilled.",
+    "One scenario is not a ten-scenario, five-repeat live benchmark."
+  ]
+}

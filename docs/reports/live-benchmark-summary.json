@@ -1,0 +1,48 @@
+{
+  "benchmark": "live-sim03-smoke",
+  "scope": "One SIM-03 fault run plus one no-fault control on the existing local demo stack",
+  "commit": "aa7ea1cfdf2e486ca28e3eb0acded7660bddcc14",
+  "scenario": "SIM-03",
+  "target": "payment-service",
+  "fault_window_seconds": 60,
+  "polling_interval_seconds": 10,
+  "results": {
+    "expected_log_detected": true,
+    "expected_metric_detected": true,
+    "incident_created": true,
+    "probable_cause_top1": true,
+    "duplicate_incident": false,
+    "no_fault_unexpected_detection": false
+  },
+  "timestamps": {
+    "injected_at": "2026-12-26T23:14:19.750118Z",
+    "stopped_at": "2026-12-26T23:15:23.674064Z",
+    "first_expected_log_queryable": "2026-12-26T23:14:21.849263Z",
+    "first_expected_metric_queryable": "2026-12-26T23:14:21.849263Z",
+    "first_log_anomaly_persisted": "2026-12-26T23:16:00Z",
+    "first_metric_anomaly_persisted": "2026-12-26T23:15:00Z",
+    "first_matched_incident": "2026-12-26T23:17:20.057721Z"
+  },
+  "latencies_seconds": {
+    "queryable_log_to_persisted_anomaly": 98.150737,
+    "queryable_metric_to_persisted_anomaly": 38.150737,
+    "injection_to_incident": 180.307603
+  },
+  "ids": {
+    "log_anomaly": "9d96ef91-dbf2-4ea4-baf3-0c52d82a8e18",
+    "metric_anomaly": "9a517b0d-e87c-4b45-bb19-dabe3bf493fd",
+    "incident": "c69412eb-47be-47c6-9080-c3a52ad4d9c6"
+  },
+  "timeouts": [],
+  "reports": [
+    "docs/reports/live-benchmark-sim03.json",
+    "docs/reports/live-no-fault-control.json"
+  ],
+  "limitations": [
+    "Existing stack state was preserved; no isolated reset was performed.",
+    "One scenario and one control are not the requested ten-scenario, five-repeat benchmark.",
+    "Static/standalone and time-only grouping comparisons are not yet included.",
+    "The no-fault observation was short and should not be interpreted as a production false-positive rate.",
+    "No hosted deployment claim is made."
+  ]
+}
