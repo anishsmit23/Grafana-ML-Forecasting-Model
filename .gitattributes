@@ -1,0 +1,3 @@
+# Evaluation data must remain byte-for-byte stable on every platform.
+data/tracebench-subset/**/*.csv text eol=lf
+data/tracebench-subset/**/*.json text eol=lf

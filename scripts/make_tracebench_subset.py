@@ -8,7 +8,12 @@ seed, capped at 30 tasks per collection.
 import argparse
 import hashlib
 import json
+import platform
 from pathlib import Path
+
+import numpy
+import pandas
+import sklearn
 
 from predictive_observability.tracebench_evaluation import collect_tracebench
 
@@ -66,40 +71,48 @@ def main() -> None:
         target_dir.mkdir(parents=True, exist_ok=True)
         target = target_dir / "event.csv"
         with (
-            source.open(encoding="utf-8", newline="") as src,
-            target.open("w", encoding="utf-8", newline="") as dst,
+            source.open("r", encoding="utf-8", newline="") as src,
+            target.open("w", encoding="utf-8", newline="\n") as dst,
         ):
-            dst.write(src.readline())
+            dst.write(src.readline().rstrip("\r\n") + "\n")
             for line in src:
                 if line.split(",", 1)[0] in keep:
-                    dst.write(line)
+                    dst.write(line.rstrip("\r\n") + "\n")
         records.append(
             {
                 "scenario": scenario,
-                "source_path": str(source),
+                "source_path": source.relative_to(args.source.parent).as_posix(),
                 "source_sha256": sha256(source),
-                "subset_path": str(target.relative_to(args.output)),
+                "subset_path": target.relative_to(args.output).as_posix(),
                 "subset_sha256": sha256(target),
+                "subset_bytes": target.stat().st_size,
                 "label": "failure" if scenario.startswith(("AN_", "COM_")) else "normal",
             }
         )
     for name in ("eventId.json", "normal_taskId.json", "failure_taskId.json"):
         (preprocessed / name).write_bytes((args.preprocessed / name).read_bytes())
     manifest = {
-        "format_version": 1,
+        "format_version": 2,
         "protocol": "tracebench-protocol-v2-compact",
         "seeds": SEEDS,
         "max_tasks_per_scenario": args.max_tasks,
         "scenario_count": len(records),
-        "source_directory": str(args.source),
-        "source_report": str(args.report),
+        "source_directory": args.source.as_posix(),
+        "source_report": args.report.as_posix(),
+        "line_endings": "LF",
+        "hash_scope": "SHA-256 over finalized LF bytes; source hashes are recorded separately",
+        "tool_versions": {
+            "python": platform.python_version(),
+            "numpy": numpy.__version__,
+            "pandas": pandas.__version__,
+            "scikit-learn": sklearn.__version__,
+        },
         "event_dictionary_sha256": sha256(args.preprocessed / "eventId.json"),
         "normal_task_ids_sha256": sha256(args.preprocessed / "normal_taskId.json"),
         "failure_task_ids_sha256": sha256(args.preprocessed / "failure_taskId.json"),
         "scenarios": records,
         "note": (
-            "Derived from read-only TraceBench scenario CSVs; "
-            "labels remain collection names."
+            "Derived from read-only TraceBench scenario CSVs; labels remain collection names."
         ),
         "command": (
             "python scripts/evaluate_tracebench_scenarios.py "
@@ -108,7 +121,7 @@ def main() -> None:
         ),
     }
     (args.output / "manifest.json").write_text(
-        json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
+        json.dumps(manifest, indent=2) + "\n", encoding="utf-8", newline="\n"
     )
     print(json.dumps({"output": str(args.output), "scenario_count": len(records)}, indent=2))
 
