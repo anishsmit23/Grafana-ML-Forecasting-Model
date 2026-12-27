@@ -1,0 +1,21 @@
+name: predictive-observability-replay
+
+# Opt-in replay helper. It does not replace or alter the live demo stack.
+services:
+  replay-endpoint:
+    image: predictive-observability:local
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile
+    command: ["python", "-m", "predictive_observability.replay_service"]
+    environment:
+      PORT: "8080"
+      REPLAY_MODE: "private"
+    ports:
+      - "127.0.0.1:${REPLAY_PORT:-8082}:8080"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      start_period: 5s

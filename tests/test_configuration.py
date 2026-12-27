@@ -27,7 +27,7 @@ def test_provisioning_and_dashboards_are_valid():
     for path in Path("config/grafana/provisioning").rglob("*.yaml"):
         assert yaml.safe_load(path.read_text())
     dashboards = list(Path("config/grafana/dashboards").glob("*.json"))
-    assert len(dashboards) == 5
+    assert len(dashboards) == 6
     for path in dashboards:
         dashboard = json.loads(path.read_text())
         assert dashboard["uid"]

@@ -181,7 +181,7 @@
     },
     {
       "id": 6,
-      "title": "CPU utilisation",
+      "title": "CPU utilisation (simulator gauge)",
       "type": "timeseries",
       "datasource": {
         "type": "prometheus",
@@ -215,7 +215,7 @@
     },
     {
       "id": 7,
-      "title": "Memory utilisation",
+      "title": "Memory utilisation (simulator gauge)",
       "type": "timeseries",
       "datasource": {
         "type": "prometheus",
@@ -249,7 +249,7 @@
     },
     {
       "id": 8,
-      "title": "HTTP error rate",
+      "title": "Measured app error rate (counter rate)",
       "type": "timeseries",
       "datasource": {
         "type": "prometheus",
@@ -267,7 +267,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "demo_http_error_rate_percent{service=~'$service'}",
+          "expr": "100 * sum by (service) (rate(demo_http_errors_total{service=~'$service'}[1m])) / (sum by (service) (rate(demo_http_requests_total{service=~'$service'}[1m])) > 0)",
           "refId": "A",
           "legendFormat": "{{service}}"
         }
@@ -283,7 +283,7 @@
     },
     {
       "id": 9,
-      "title": "Request rate",
+      "title": "Measured app request rate (counter rate)",
       "type": "timeseries",
       "datasource": {
         "type": "prometheus",
@@ -301,7 +301,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "demo_http_requests_per_second{service=~'$service'}",
+          "expr": "sum by (service) (rate(demo_http_requests_total{service=~'$service'}[1m])) > 0",
           "refId": "A",
           "legendFormat": "{{service}}"
         }

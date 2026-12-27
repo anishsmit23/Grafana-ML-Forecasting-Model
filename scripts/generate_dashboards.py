@@ -1,4 +1,4 @@
-"""Generate the five provisioned Grafana dashboards without external dependencies."""
+"""Generate provisioned operational dashboards and the fixed synthetic Incident Demo."""
 
 import json
 from pathlib import Path
@@ -174,7 +174,7 @@ def build() -> dict[str, dict]:
             ),
             panel(
                 6,
-                "CPU utilisation",
+                "CPU utilisation (simulator gauge)",
                 "timeseries",
                 0,
                 5,
@@ -186,7 +186,7 @@ def build() -> dict[str, dict]:
             ),
             panel(
                 7,
-                "Memory utilisation",
+                "Memory utilisation (simulator gauge)",
                 "timeseries",
                 12,
                 5,
@@ -198,25 +198,37 @@ def build() -> dict[str, dict]:
             ),
             panel(
                 8,
-                "HTTP error rate",
+                "Measured app error rate (counter rate)",
                 "timeseries",
                 0,
                 13,
                 8,
                 8,
-                [target("demo_http_error_rate_percent{service=~'$service'}", PROM, "{{service}}")],
+                [
+                    target(
+                        "100 * sum by (service) (rate(demo_http_errors_total{service=~'$service'}[1m])) / (sum by (service) (rate(demo_http_requests_total{service=~'$service'}[1m])) > 0)",
+                        PROM,
+                        "{{service}}",
+                    )
+                ],
                 PROM,
                 "percent",
             ),
             panel(
                 9,
-                "Request rate",
+                "Measured app request rate (counter rate)",
                 "timeseries",
                 8,
                 13,
                 8,
                 8,
-                [target("demo_http_requests_per_second{service=~'$service'}", PROM, "{{service}}")],
+                [
+                    target(
+                        "sum by (service) (rate(demo_http_requests_total{service=~'$service'}[1m])) > 0",
+                        PROM,
+                        "{{service}}",
+                    )
+                ],
                 PROM,
                 "reqps",
             ),
@@ -786,12 +798,104 @@ WHERE r.rn = 1 ORDER BY r.timestamp"""
             ),
         ],
     )
+    demo_forecast_sql = """WITH ranked AS (
+  SELECT f.*, ROW_NUMBER() OVER (PARTITION BY f.service, f.metric, f.timestamp ORDER BY f.generated_at DESC) AS rn
+  FROM forecasts f
+  WHERE f.service = 'payment-service' AND f.metric = 'cpu_usage_percent' AND $__timeFilter(f.timestamp)
+)
+SELECT r.timestamp AS time, r.predicted, r.lower_bound, r.upper_bound, a.actual
+FROM ranked r
+LEFT JOIN residuals a ON a.service = r.service AND a.metric = r.metric AND a.timestamp = r.timestamp
+WHERE r.rn = 1 ORDER BY r.timestamp"""
+    demo = dashboard(
+        "ml-incident-demo",
+        "06 - Incident Demo (synthetic traffic)",
+        [
+            {
+                **panel(
+                    1,
+                    "Source and last update",
+                    "text",
+                    0,
+                    0,
+                    8,
+                    5,
+                    [],
+                    PROM,
+                ),
+                "options": {
+                    "content": (
+                        "**Source:** local synthetic telemetry (Alloy → Loki / Prometheus → ML worker → PostgreSQL). "
+                        "**Last update:** latest row in Recent detection. "
+                        "**Scope:** payment-service synthetic traffic; no third-party raw logs."
+                    ),
+                    "mode": "markdown",
+                },
+            },
+            panel(
+                2,
+                "Recent detection",
+                "table",
+                8,
+                0,
+                16,
+                5,
+                [
+                    target(
+                        "SELECT timestamp, service, anomaly_type, severity, score, event_id FROM anomalies WHERE $__timeFilter(timestamp) ORDER BY timestamp DESC LIMIT 20",
+                        DB,
+                        sql=True,
+                        table=True,
+                    )
+                ],
+                DB,
+            ),
+            panel(
+                3,
+                "Forecast band: payment-service CPU (synthetic)",
+                "timeseries",
+                0,
+                5,
+                24,
+                9,
+                [target(demo_forecast_sql, DB, sql=True)],
+                DB,
+            ),
+            panel(
+                4,
+                "Correlated incident and probable cause",
+                "table",
+                0,
+                14,
+                24,
+                8,
+                [
+                    target(
+                        "SELECT incident_id, title, severity, status, first_seen, last_seen, affected_services, probable_cause, confidence, recommendations FROM incidents ORDER BY last_seen DESC LIMIT 20",
+                        DB,
+                        sql=True,
+                        table=True,
+                    )
+                ],
+                DB,
+            ),
+        ],
+    )
+    # Keep the demo explicitly synthetic and separate from live operational dashboards.
+    demo["description"] = (
+        "Fixed synthetic Incident Demo. Source: local simulator telemetry and persisted model outputs. "
+        "Last update is represented by the latest recent detection row; no replay labels or third-party raw logs are shown."
+    )
+    demo["refresh"] = "30s"
+    demo["time"] = {"from": "2026-12-26T23:10:00Z", "to": "2026-12-26T23:25:00Z"}
+    demo["tags"] = ["incident-demo", "synthetic", "predictive-observability"]
     return {
         "system-overview.json": overview,
         "log-anomalies.json": logs,
         "metric-forecasting.json": forecasts,
         "incident-intelligence.json": incidents,
         "model-health.json": models,
+        "incident-demo.json": demo,
     }
 
 

@@ -62,7 +62,8 @@ metrics:
     direction: both
     model: seasonal_naive
   http_requests_per_second:
-    query: 'demo_http_requests_per_second{service="$service"}'
+    # Measured application request counters, not the simulator RPS gauge.
+    query: 'sum by (service) (rate(demo_http_requests_total{service="$service"}[1m])) > 0'
     unit: requests_per_second
     direction: both
     model: seasonal_naive
@@ -77,6 +78,7 @@ metrics:
     degradation_threshold: 1.5
     model: ets
   http_error_rate_percent:
+    # Simulator gauge retained for failure simulation; app request/error panels use counters.
     query: 'demo_http_error_rate_percent{service="$service"}'
     unit: percent
     direction: high

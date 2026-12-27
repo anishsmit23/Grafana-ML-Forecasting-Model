@@ -24,7 +24,7 @@ Local-first predictive observability MVP based on `docs/prd.md`: Grafana + Loki 
 
 - `src/predictive_observability/`: API, worker, ML, adapters, storage, correlation, simulator, gateway, payment service, and load generator.
 - `config/services.yaml`: service topology, metric queries, model and detector configuration.
-- `config/grafana/`: five generated dashboards and provisioning.
+- `config/grafana/`: five generated operational dashboards plus a fixed synthetic Incident Demo and provisioning.
 - `deploy/`: container, Alloy, Loki, Prometheus configuration.
 - `scripts/`: dashboard generation, TraceBench evaluation, deployment smoke test.
 - `tests/`: offline tests; no Docker or external telemetry required.

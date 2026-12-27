@@ -174,7 +174,7 @@ Incident lifecycle: `open → investigating → resolved → closed`.
 .
 ├── config/
 │   ├── services.yaml              # Services, dependencies, metrics, and ML settings
-│   └── grafana/                   # Datasources and five dashboards
+│   └── grafana/                   # Datasources, five operational dashboards, and Incident Demo
 ├── deploy/                        # Docker, Alloy, Loki, and Prometheus configuration
 ├── docs/                          # Architecture, deployment, API, research, and testing
 ├── scripts/                       # Evaluation and verification utilities
