@@ -1,0 +1,14 @@
+{
+  "fixture": "original-synthetic-replay-v1",
+  "license": "Apache-2.0",
+  "public_raw_payload_allowed": false,
+  "ground_truth_visibility": "private harness only; never displayed on the public dashboard",
+  "scenario": "synthetic database connection failure",
+  "target_service": "replay-demo",
+  "expected_anomaly_window": {
+    "start": "2026-01-01T00:02:00Z",
+    "end": "2026-01-01T00:03:59Z"
+  },
+  "expected_events": ["database_connection_failed"],
+  "note": "Labels and expected outcomes are used only by the offline harness, not by the detector or ranker."
+}

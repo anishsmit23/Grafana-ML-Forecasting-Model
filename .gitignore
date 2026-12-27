@@ -14,6 +14,8 @@ state/
 data/*
 !data/tracebench-subset/
 !data/tracebench-subset/**
+!data/replay-fixture.jsonl
+!data/replay-fixture.ground-truth.json
 reports/*.json
 !reports/.gitkeep
 /work_split/

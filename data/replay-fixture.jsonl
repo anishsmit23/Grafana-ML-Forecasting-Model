@@ -1,0 +1,12 @@
+{"timestamp":"2026-01-01T00:00:00Z","service":"replay-demo","level":"INFO","event":"request_completed","message":"Synthetic request completed"}
+{"timestamp":"2026-01-01T00:00:30Z","service":"replay-demo","level":"INFO","event":"request_completed","message":"Synthetic request completed"}
+{"timestamp":"2026-01-01T00:01:00Z","service":"replay-demo","level":"INFO","event":"request_completed","message":"Synthetic request completed"}
+{"timestamp":"2026-01-01T00:01:30Z","service":"replay-demo","level":"INFO","event":"request_completed","message":"Synthetic request completed"}
+{"timestamp":"2026-01-01T00:02:00Z","service":"replay-demo","level":"ERROR","event":"database_connection_failed","message":"Synthetic database connection failure"}
+{"timestamp":"2026-01-01T00:02:30Z","service":"replay-demo","level":"ERROR","event":"database_connection_failed","message":"Synthetic database connection failure"}
+{"timestamp":"2026-01-01T00:03:00Z","service":"replay-demo","level":"ERROR","event":"database_connection_failed","message":"Synthetic database connection failure"}
+{"timestamp":"2026-01-01T00:03:30Z","service":"replay-demo","level":"INFO","event":"request_completed","message":"Synthetic request completed"}
+{"timestamp":"2026-01-01T00:04:00Z","service":"replay-demo","level":"INFO","event":"request_completed","message":"Synthetic request completed"}
+{"timestamp":"2026-01-01T00:04:30Z","service":"replay-demo","level":"INFO","event":"request_completed","message":"Synthetic request completed"}
+{"timestamp":"2026-01-01T00:05:00Z","service":"replay-demo","level":"INFO","event":"request_completed","message":"Synthetic request completed"}
+{"timestamp":"2026-01-01T00:05:30Z","service":"replay-demo","level":"INFO","event":"request_completed","message":"Synthetic request completed"}
