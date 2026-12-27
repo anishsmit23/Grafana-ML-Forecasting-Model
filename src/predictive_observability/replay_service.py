@@ -47,7 +47,7 @@ def replay(record: ReplayRecord) -> dict[str, Any]:
 
 
 def main() -> None:
-    uvicorn.run(app, host="127.0.0.1", port=int(os.getenv("PORT", "8080")), access_log=False)
+    uvicorn.run(app, host="0.0.0.0", port=int(os.getenv("PORT", "8080")), access_log=False)
 
 
 if __name__ == "__main__":

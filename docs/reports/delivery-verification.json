@@ -1,0 +1,55 @@
+{
+  "verified_at": "2026-12-27T10:42:30Z",
+  "head": "fd7aed5",
+  "local_commits": [
+    "cc27a1b Document and verify TraceBench subset integrity",
+    "a426abd Repair evaluation evidence and pin compact golden report",
+    "aa7ea1c Improve offline evaluation protocols and baselines",
+    "fd7aed5 Add measured live SIM-03 benchmark harness",
+    "f7531b6 Add synthetic incident demo and opt-in replay",
+    "c22a4c6 Ship original replay fixture and private ground truth"
+  ],
+  "tests_run": {
+    "pytest": "passed",
+    "ruff": "passed",
+    "ty_check_src_tests": "passed",
+    "compileall": "passed",
+    "compose_validation": "passed",
+    "smoke_test": "passed",
+    "replay_dry_run": "passed",
+    "replay_live": "passed",
+    "incident_demo_route": 200
+  },
+  "reports": [
+    "docs/reports/live-benchmark-sim03.json",
+    "docs/reports/live-no-fault-control.json",
+    "docs/reports/live-benchmark-summary.json",
+    "docs/reports/tracebench-subset-golden.json",
+    "docs/reports/bgl-evaluation.json",
+    "docs/reports/synthetic-evaluation.json"
+  ],
+  "screenshots": [
+    "docs/images/incident-demo.png"
+  ],
+  "measured_sim03_latency_seconds": {
+    "queryable_log_to_persisted_anomaly": 98.150737,
+    "queryable_metric_to_persisted_anomaly": 38.150737,
+    "injection_to_incident": 180.307603
+  },
+  "not_run_or_incomplete": [
+    "Ten-scenario, five-repeat live benchmark",
+    "Isolated reset with independent ground truth for every scenario",
+    "Static/standalone and time-only grouping comparison at equivalent budgets",
+    "Public hosted URL, HTTPS, read-only public database role, signed-out external panel checks",
+    "Wikimedia EventStreams profile"
+  ],
+  "deployment_status": "local only; no hosted URL claimed",
+  "required_before_hosting": [
+    "Ubuntu VM and native architecture build verification",
+    "Grafana version patch and validation",
+    "Private API/gateway/backends and HTTPS-only Grafana",
+    "Dedicated read-only database role and synthetic-only Incident Demo sharing",
+    "Signed-out checks from another connection",
+    "Recorded labeled walkthrough"
+  ]
+}

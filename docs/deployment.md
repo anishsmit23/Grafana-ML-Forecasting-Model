@@ -1,5 +1,47 @@
 # Deployment Guide
 
+## Local verification
+
+```bash
+python -m pytest -q
+ruff check .
+ty check src tests
+docker compose --env-file .env.example config --quiet
+docker compose --env-file .env up --build -d
+python scripts/smoke_test.py --require-ml --timeout 600
+```
+
+Grafana is at http://localhost:3000. The dedicated **06 - Incident Demo (synthetic traffic)** dashboard has a fixed demonstration window and shows source metadata, recent detections, forecast band, and correlated incidents.
+
+## Opt-in replay
+
+The replay service is separate from the live demo. It binds only to loopback and never changes the live dashboards.
+
+```bash
+docker compose -f docker-compose.yaml -f compose.replay.yaml up --build -d replay-endpoint
+python scripts/replay_logs.py --endpoint http://localhost:8082/replay
+```
+
+The default `data/replay-fixture.jsonl` is an original Apache-2.0 synthetic fixture. Its ground-truth sidecar is private harness metadata and is not sent to the dashboard. A third-party BGL file requires an explicit local SHA-256 match:
+
+```bash
+python scripts/replay_logs.py --fixture /path/to/BGL.log \
+  --verify-bgl-sha256 <verified-local-sha256>
+```
+
+Do not expose the replay endpoint or publish third-party raw payloads.
+
+## Public deployment status
+
+There is no verified hosted deployment yet. Before claiming a public URL:
+
+1. Provision one Ubuntu VM and verify the native architecture build.
+2. Upgrade the pinned Grafana image and verify it against the local stack.
+3. Keep API, gateway, Loki, Prometheus, PostgreSQL, and replay services private.
+4. Expose only Grafana through HTTPS with a dedicated read-only database role and only the synthetic Incident Demo shared externally. Do not enable global anonymous access.
+5. Test the complete stack locally and test each panel signed out from another connection.
+6. Record a labeled walkthrough as fallback and publish only that verified URL.
+
 ## Requirements
 
 - Docker Engine/Desktop with Compose v2.

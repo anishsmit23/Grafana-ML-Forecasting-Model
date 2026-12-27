@@ -106,6 +106,10 @@ Use the Grafana credentials configured in `.env`. Host ports bind to `127.0.0.1`
 
 ## See detection in action
 
+![Synthetic Incident Demo with source, recent detections, forecast band, and correlated incidents](docs/images/incident-demo.png)
+
+Open **06 - Incident Demo (synthetic traffic)** in Grafana for a fixed demonstration window. It shows source metadata, recent detections, the forecast band, and correlated incidents; it does not expose third-party raw logs or replay ground truth.
+
 Inject controlled database connection failures into the payment service:
 
 ```bash
@@ -320,6 +324,10 @@ docker compose down                  # Preserve persistent data
 - [Dataset management](docs/datasets.md)
 - [Database schema](docs/database-schema.md)
 - [Product requirements](docs/prd.md)
+
+## Deployment status
+
+This project currently runs locally. There is **no verified hosted deployment or public URL**. See `docs/deployment.md` for the staging checklist and `docs/reports/delivery-verification.json` for the exact local verification results. Before hosting, patch Grafana, keep API/backends private, expose only HTTPS Grafana with a dedicated read-only role, and test the synthetic Incident Demo signed out from another connection.
 
 ## Scope and limitations
 
