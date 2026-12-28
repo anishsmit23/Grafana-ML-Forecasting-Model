@@ -316,6 +316,7 @@ docker compose down                  # Preserve persistent data
 ## Documentation
 
 - [System architecture](docs/architecture.md)
+- [Deployment runbook](DEPLOYMENT.md)
 - [Deployment guide](docs/deployment.md)
 - [API reference](docs/api.md)
 - [ML methods and research](docs/ml-research.md)

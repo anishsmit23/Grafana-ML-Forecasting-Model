@@ -1,5 +1,7 @@
 # Deployment Guide
 
+For the complete production runbook, see [DEPLOYMENT.md](../DEPLOYMENT.md). It covers VM preparation, secret handling, Grafana patching, private services, HTTPS exposure, rollback, and signed-out verification.
+
 ## Local verification
 
 ```bash
