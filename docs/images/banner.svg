@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 220" width="900" height="220" role="img" aria-label="Animated metric line with a forecast band and a highlighted anomaly">
+<style>
+.line{stroke-dasharray:1000;stroke-dashoffset:1000;animation:draw 6s linear infinite}
+.fc{stroke-dasharray:8 8;animation:flow 1s linear infinite}
+.ring{transform-origin:520px 62px;animation:pulse 1.5s ease-out infinite}
+@keyframes draw{60%,100%{stroke-dashoffset:0}}
+@keyframes flow{to{stroke-dashoffset:-16}}
+@keyframes pulse{from{transform:scale(1);opacity:1}to{transform:scale(3);opacity:0}}
+@media (prefers-reduced-motion:reduce){.line,.fc,.ring{animation:none;stroke-dashoffset:0}}
+</style>
+<rect width="900" height="220" rx="16" fill="#111827"/>
+<path d="M0 55H900M0 110H900M0 165H900" stroke="#1f2937" fill="none"/>
+<path d="M650 120L720 95L800 80L870 55V135L800 145L720 150Z" fill="#8b5cf6" opacity=".25"/>
+<path class="line" pathLength="1000" d="M30 150L90 135L140 155L200 125L260 142L320 118L380 138L450 128L520 62L560 140L600 130L650 120" fill="none" stroke="#f97316" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path class="fc" d="M650 120L720 122L800 110L870 95" fill="none" stroke="#a78bfa" stroke-width="3"/>
+<circle class="ring" cx="520" cy="62" r="8" fill="none" stroke="#ef4444" stroke-width="2"/>
+<circle cx="520" cy="62" r="6" fill="#ef4444"/>
+<g font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="15">
+<text x="30" y="34" fill="#e5e7eb" font-weight="600">Learn. Detect. Forecast. Group.</text>
+<text x="520" y="40" fill="#fca5a5" text-anchor="middle">anomaly</text>
+<text x="870" y="180" fill="#c4b5fd" text-anchor="end">forecast range</text>
+</g>
+</svg>
