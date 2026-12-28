@@ -2,6 +2,8 @@
 
 For the complete production runbook, see [DEPLOYMENT.md](../DEPLOYMENT.md). It covers VM preparation, secret handling, Grafana patching, private services, HTTPS exposure, rollback, and signed-out verification.
 
+The recommended hosting default is a small **x86 Ubuntu VPS** rather than Oracle ARM. Hetzner or an equivalent provider is usually the simplest fit for this multi-service, persistent-volume stack. AWS Lightsail is an alternative if you already use AWS. Managed containers (Fly.io/Render) are possible but require more storage and private-network work; a local machine with a secure tunnel is suitable only for a temporary demo.
+
 ## Local verification
 
 ```bash

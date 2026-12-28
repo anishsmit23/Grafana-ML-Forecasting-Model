@@ -318,7 +318,7 @@ For local API work, use `DATABASE_URL=sqlite:///./state/intelligence.db`. The AP
 - **Not included by design:** Kubernetes, distributed tracing, cloud-based inference, AI-written (LLM) findings and automatic fixes.
 - It runs locally only. There is **no verified hosted version or public URL**.
 
-Before hosting it: patch Grafana, keep the API and backends private, expose only Grafana over HTTPS with a read-only role, and test the Incident Demo signed out from another connection. See the [deployment runbook](DEPLOYMENT.md) and `docs/reports/delivery-verification.json`.
+Before hosting it: use a small **x86 Ubuntu VPS** rather than Oracle ARM, patch Grafana, keep the API and backends private, expose only Grafana over HTTPS with a read-only role, and test the Incident Demo signed out from another connection. Hetzner or an equivalent provider is the simplest fit; AWS Lightsail is an alternative if you already use AWS. See the [deployment runbook](DEPLOYMENT.md) and `docs/reports/delivery-verification.json`.
 
 ## License
 

@@ -15,10 +15,23 @@ PostgreSQL -> Intelligence API -> Grafana (synthetic Incident Demo)
 
 Production exposure is restricted to **Grafana over HTTPS**. API, gateway, Loki, Prometheus, PostgreSQL, Alloy, and replay services stay private. The replay service is never required for the normal deployment.
 
-## 2. Prerequisites
+## 2. Prerequisites and hosting choice
+
+**Recommended default: one small x86 Ubuntu VPS** with Docker Engine and Compose v2, about 4 GB RAM, and persistent storage. This is simpler and usually less expensive than maintaining an ARM-specific build.
+
+Choose a provider based on what you already have:
+
+| Option | Best for | Trade-off |
+|:---|:---|:---|
+| **Small x86 VPS (Hetzner or equivalent)** | Full Docker Compose stack with persistent volumes | You manage the VM, firewall, backups, and upgrades |
+| **AWS Lightsail x86** | You already use AWS | Higher entry cost than many small VPS providers |
+| **Fly.io / Render with persistent storage** | You prefer managed containers | More complex storage/private-network setup; not free |
+| **Local machine + secure tunnel** | No server cost for a demo | Your machine must stay online; not a hosted production service |
+
+Do not choose Oracle A1/ARM for this deployment. If ARM is later required, treat it as a separate porting project and verify the native image first. Prices and free-tier terms change, so confirm the provider's current plan before creating anything.
 
 - Ubuntu VM with Docker Engine and Compose v2.
-- Native architecture verified before building (`uname -m`). Use the ARM build only after it passes on ARM64.
+- Native architecture verified before building (`uname -m`). The supported default is x86_64.
 - DNS name for Grafana and a way to terminate HTTPS.
 - Production secrets stored outside Git. Never commit `.env` or credentials.
 - Outbound access to pull container images.
@@ -61,11 +74,11 @@ chmod 600 .env
 
 Edit `.env` and replace **both** `change-me-local-only` passwords and any other local-only credentials. Use unique production passwords. Do not commit this file.
 
-If the VM is ARM64, build and test the native image there before exposing it:
+Verify that the VM is x86_64 before building:
 
 ```bash
 uname -m
-# Must be aarch64 for the intended ARM deployment.
+# Expected for the default deployment: x86_64
 ```
 
 ## 5. Patch and validate Grafana before exposure
