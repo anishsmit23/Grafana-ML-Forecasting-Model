@@ -10,7 +10,7 @@ Think of this project as a **smart control room for your applications**. It lear
 ![FastAPI](https://img.shields.io/badge/FastAPI-REST%20API-009688?logo=fastapi&logoColor=white)
 ![Grafana](https://img.shields.io/badge/Grafana-OSS-F46800?logo=grafana&logoColor=white)
 ![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
-![License](https://img.shields.io/badge/License-Apache%202.0-blue)
+![License](https://img.shields.io/badge/License-MIT%20OR%20Apache--2.0-blue)
 ![CI](https://github.com/anishsmit23/Grafana-ML-Forecasting-Model/actions/workflows/ci.yml/badge.svg)
 
 ---
@@ -336,4 +336,9 @@ This is an **end-to-end MVP**, not an autonomous incident-resolution system. It 
 
 ## License
 
-Apache License 2.0.
+Licensed under either of
+
+- Apache License, Version 2.0 ([LICENSE](LICENSE) / [LICENSE-APACHE](LICENSE-APACHE))
+- MIT license ([LICENSE-MIT](LICENSE-MIT))
+
+at your option.
